@@ -1,0 +1,56 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { Poller } from "./poller";
+import type { Source } from "./sources";
+import { z } from "zod";
+
+const S: Source[] = [
+  { event: "fleet-status", path: "/api/fleet-status", intervalMs: 5000, schema: z.object({ v: z.number() }) },
+];
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
+
+describe("Poller", () => {
+  it("emits an event on first poll and again only when the value changes", async () => {
+    let v = 1;
+    const fetcher = vi.fn(async () => ({ v }));
+    const events: Array<{ event: string; data: unknown }> = [];
+    const p = new Poller(S, fetcher, (event, data) => events.push({ event, data }));
+    p.start();
+    await vi.advanceTimersByTimeAsync(0);          // immediate first poll
+    expect(events).toContainEqual({ event: "fleet-status", data: { v: 1 } });
+
+    await vi.advanceTimersByTimeAsync(5000);        // unchanged -> no new emit
+    const count1 = events.filter((e) => e.event === "fleet-status").length;
+    expect(count1).toBe(1);
+
+    v = 2;
+    await vi.advanceTimersByTimeAsync(5000);        // changed -> emit
+    const count2 = events.filter((e) => e.event === "fleet-status").length;
+    expect(count2).toBe(2);
+    p.stop();
+  });
+
+  it("emits hub-status down on fetch failure and up on recovery", async () => {
+    let ok = false;
+    const fetcher = vi.fn(async () => { if (!ok) throw new Error("boom"); return { v: 1 }; });
+    const events: Array<{ event: string; data: unknown }> = [];
+    const p = new Poller(S, fetcher, (event, data) => events.push({ event, data }));
+    p.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as any).status === "down")).toBe(true);
+    ok = true;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as any).status === "up")).toBe(true);
+    p.stop();
+  });
+
+  it("exposes last known value per event for replay", async () => {
+    const fetcher = vi.fn(async () => ({ v: 7 }));
+    const p = new Poller(S, fetcher, () => {});
+    p.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(p.lastValues()["fleet-status"]).toEqual({ v: 7 });
+    p.stop();
+  });
+});
