@@ -1,4 +1,4 @@
-import type { Source } from "./sources";
+import type { Source, SourceName } from "./sources";
 
 export type Fetcher = (source: Source) => Promise<unknown>;
 export type Emit = (event: string, data: unknown) => void;
@@ -7,8 +7,8 @@ type HubStatus = "up" | "down";
 
 export class Poller {
   private timers: ReturnType<typeof setInterval>[] = [];
-  private last: Partial<Record<string, unknown>> = {};
-  private lastJson: Partial<Record<string, string>> = {};
+  private last: Partial<Record<SourceName | "hub-status", unknown>> = {};
+  private lastJson: Partial<Record<SourceName | "hub-status", string>> = {};
   private hubStatus: HubStatus | null = null;
   private running = false;
 
@@ -33,7 +33,8 @@ export class Poller {
     this.timers = [];
   }
 
-  lastValues(): Partial<Record<string, unknown>> {
+  // Shallow copy: callers MUST treat returned values as read-only (the broadcaster only serializes them).
+  lastValues(): Partial<Record<SourceName | "hub-status", unknown>> {
     return { ...this.last };
   }
 
@@ -41,9 +42,13 @@ export class Poller {
     return this.hubStatus;
   }
 
+  // Invariant: change-diff correctness relies on a source's fetch settling before its
+  // next interval tick (real fetcher timeout 4s < min interval 5s). Overlapping in-flight
+  // polls for the same source are not separately guarded.
   private async poll(src: Source): Promise<void> {
     try {
       const data = await this.fetcher(src);
+      if (!this.running) return;
       this.setHubStatus("up");
       const json = JSON.stringify(data);
       if (this.lastJson[src.event] !== json) {
@@ -52,6 +57,7 @@ export class Poller {
         this.emit(src.event, data);
       }
     } catch {
+      if (!this.running) return;
       this.setHubStatus("down");
     }
   }

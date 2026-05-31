@@ -53,4 +53,47 @@ describe("Poller", () => {
     expect(p.lastValues()["fleet-status"]).toEqual({ v: 7 });
     p.stop();
   });
+
+  it("hub-status is global: one failing source flips down while the other still emits, then recovers up", async () => {
+    const MS: Source[] = [
+      { event: "fleet-status", path: "/api/fleet-status", intervalMs: 5000, schema: z.object({ v: z.number() }) },
+      { event: "ingest-rate", path: "/api/ingest-rate", intervalMs: 5000, schema: z.object({ v: z.number() }) },
+    ];
+    let fleetOk = false;
+    const fetcher = vi.fn(async (src: Source) => {
+      if (src.event === "fleet-status" && !fleetOk) throw new Error("boom");
+      return { v: 1 };
+    });
+    const events: Array<{ event: string; data: unknown }> = [];
+    const p = new Poller(MS, fetcher, (event, data) => events.push({ event, data }));
+    p.start();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as any).status === "down")).toBe(true);
+    expect(events).toContainEqual({ event: "ingest-rate", data: { v: 1 } });
+
+    fleetOk = true;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as any).status === "up")).toBe(true);
+    expect(events).toContainEqual({ event: "fleet-status", data: { v: 1 } });
+    p.stop();
+  });
+
+  it("dedups hub-status: exactly one down across consecutive failures, then exactly one up on recovery", async () => {
+    let ok = false;
+    const fetcher = vi.fn(async () => { if (!ok) throw new Error("boom"); return { v: 1 }; });
+    const events: Array<{ event: string; data: unknown }> = [];
+    const p = new Poller(S, fetcher, (event, data) => events.push({ event, data }));
+    p.start();
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(5000);
+    const downCount = events.filter((e) => e.event === "hub-status" && (e.data as any).status === "down").length;
+    expect(downCount).toBe(1);
+
+    ok = true;
+    await vi.advanceTimersByTimeAsync(5000);
+    const upCount = events.filter((e) => e.event === "hub-status" && (e.data as any).status === "up").length;
+    expect(upCount).toBe(1);
+    p.stop();
+  });
 });
