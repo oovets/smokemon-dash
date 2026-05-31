@@ -59,7 +59,9 @@ export async function GET(request: Request): Promise<Response> {
         try {
           controller.enqueue(encoder.encode(sseComment("hb")));
         } catch {
-          /* closed */
+          // Controller is errored/closed without a cancel/abort having fired.
+          // Self-terminate so the timer can't keep spinning indefinitely.
+          cleanup();
         }
       }, HEARTBEAT_MS);
     },
