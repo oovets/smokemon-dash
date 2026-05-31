@@ -11,5 +11,13 @@ export default defineConfig({
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["e2e/**", "node_modules/**"],
   },
-  resolve: { alias: { "@": path.resolve(__dirname, ".") } },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "."),
+      // `server-only` throws at import time (it resolves to its client entry
+      // under jsdom). The directive is a no-op at test time, so alias it to an
+      // empty stub to allow unit-testing server modules.
+      "server-only": path.resolve(__dirname, "test/stubs/server-only.ts"),
+    },
+  },
 });
