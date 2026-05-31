@@ -38,10 +38,10 @@ describe("Poller", () => {
     const p = new Poller(S, fetcher, (event, data) => events.push({ event, data }));
     p.start();
     await vi.advanceTimersByTimeAsync(0);
-    expect(events.some((e) => e.event === "hub-status" && (e.data as any).status === "down")).toBe(true);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as { status: string }).status === "down")).toBe(true);
     ok = true;
     await vi.advanceTimersByTimeAsync(5000);
-    expect(events.some((e) => e.event === "hub-status" && (e.data as any).status === "up")).toBe(true);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as { status: string }).status === "up")).toBe(true);
     p.stop();
   });
 
@@ -68,12 +68,12 @@ describe("Poller", () => {
     const p = new Poller(MS, fetcher, (event, data) => events.push({ event, data }));
     p.start();
     await vi.advanceTimersByTimeAsync(0);
-    expect(events.some((e) => e.event === "hub-status" && (e.data as any).status === "down")).toBe(true);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as { status: string }).status === "down")).toBe(true);
     expect(events).toContainEqual({ event: "ingest-rate", data: { v: 1 } });
 
     fleetOk = true;
     await vi.advanceTimersByTimeAsync(5000);
-    expect(events.some((e) => e.event === "hub-status" && (e.data as any).status === "up")).toBe(true);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as { status: string }).status === "up")).toBe(true);
     expect(events).toContainEqual({ event: "fleet-status", data: { v: 1 } });
     p.stop();
   });
@@ -87,12 +87,12 @@ describe("Poller", () => {
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(5000);
     await vi.advanceTimersByTimeAsync(5000);
-    const downCount = events.filter((e) => e.event === "hub-status" && (e.data as any).status === "down").length;
+    const downCount = events.filter((e) => e.event === "hub-status" && (e.data as { status: string }).status === "down").length;
     expect(downCount).toBe(1);
 
     ok = true;
     await vi.advanceTimersByTimeAsync(5000);
-    const upCount = events.filter((e) => e.event === "hub-status" && (e.data as any).status === "up").length;
+    const upCount = events.filter((e) => e.event === "hub-status" && (e.data as { status: string }).status === "up").length;
     expect(upCount).toBe(1);
     p.stop();
   });
