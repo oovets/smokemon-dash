@@ -26,7 +26,6 @@ export const FleetStatus = z.object({
 });
 
 export const NodesDetailNode = FleetNode.extend({
-  state: z.string(),
   uptime_pct: z.number().nullable(),
   rtt_ms_24h: z.number().nullable(),
   outage_pct: z.number().nullable(),
@@ -35,6 +34,8 @@ export const NodesDetailNode = FleetNode.extend({
   smoke_cpu_pct: z.number().nullable(),
   smoke_rss_mb: z.number().nullable(),
   cost_per_day: z.number().nullable(),
+  // svc is a phase-2 service rollup that v1 does not render; kept intentionally
+  // tolerant (shape varies per node by docker/redis/pipeline presence).
   svc: z.record(z.string(), z.unknown()),
 });
 

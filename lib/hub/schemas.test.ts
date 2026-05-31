@@ -16,8 +16,11 @@ describe("hub schemas", () => {
     expect(() => NodesDetail.parse(nodesDetailFixture)).not.toThrow();
     expect(() => Spark.parse(sparkFixture)).not.toThrow();
   });
-  it("rejects a broken fleet-status (missing nodes)", () => {
-    expect(() => FleetStatus.parse({ now: 1, stale_after_s: 300, counts: {} })).toThrow();
+  it("rejects a fleet-status missing only the nodes field", () => {
+    expect(() => FleetStatus.parse({
+      now: 1, stale_after_s: 300,
+      counts: { healthy: 0, warn: 0, down: 0, stale: 0 },
+    })).toThrow();
   });
   it("rejects wrong types (rtt_ms as string)", () => {
     const bad = { ...fleetStatusFixture, nodes: [{ node: "x", state: "healthy", rtt_ms: "12", loss_pct: 0, cpu: null, mem: null, temp: null, age_s: 1 }] };
