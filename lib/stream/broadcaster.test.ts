@@ -52,4 +52,11 @@ describe("Broadcaster", () => {
     expect(b.addClient(vi.fn())).toBeNull();
     expect(b.clientCount()).toBe(1);
   });
+
+  it("reports capacity via isFull", () => {
+    const b = new Broadcaster({ maxClients: 1 });
+    expect(b.isFull()).toBe(false);
+    b.addClient(vi.fn());
+    expect(b.isFull()).toBe(true);
+  });
 });
