@@ -17,6 +17,12 @@ interface Datum {
 
 const MARGIN = { top: 8, right: 8, bottom: 8, left: 8 };
 
+// Single definition of "idle": no wire bytes in any bucket. Used by the view
+// (flat baseline vs area) and the container (the "Idle" pill) so they agree.
+function isIdle(seriesBytes: readonly number[]): boolean {
+  return seriesBytes.every((b) => b <= 0);
+}
+
 export function IngestRateChartView({
   data,
   width,
@@ -31,7 +37,7 @@ export function IngestRateChartView({
 
   const series: Datum[] = data.series_bytes.map((bytes, i) => ({ i, bytes }));
   const maxBytes = series.reduce((m, d) => Math.max(m, d.bytes), 0);
-  const idle = maxBytes <= 0;
+  const idle = isIdle(data.series_bytes);
 
   const x = scaleLinear<number>({
     domain: [0, Math.max(1, series.length - 1)],
@@ -100,7 +106,7 @@ export function IngestRateChart() {
     );
   }
 
-  const idle = data.bytes_per_s <= 0 && data.series_bytes.every((b) => b <= 0);
+  const idle = isIdle(data.series_bytes);
 
   return (
     <Card className="p-0" stale={stale}>

@@ -96,21 +96,40 @@ export function FleetNetworkView({
         ))}
         {placed.map((p) => {
           const meta = STATE_META[p.node.state];
+          // State is never color-only: every glyph carries a screen-reader
+          // <title>, and non-healthy states also render their letter glyph so
+          // the state is legible without color (and in greyscale). Healthy is
+          // the quiet default, so its letter is omitted to avoid clutter.
+          const showLetter = p.node.state !== "healthy";
           return (
-            <circle
-              key={p.node.node}
-              data-node={p.node.node}
-              data-state={p.node.state}
-              cx={p.x}
-              cy={p.y}
-              r={p.r}
-              fill={meta.color}
-              fillOpacity={0.85}
-              stroke="#0a0a0a"
-              strokeWidth={0.5}
-            >
-              <title>{`${p.node.node} \u00b7 ${meta.label} \u00b7 ${formatMs(p.node.rtt_ms)} \u00b7 loss ${formatPct(p.node.loss_pct)}`}</title>
-            </circle>
+            <g key={p.node.node} data-node={p.node.node} data-state={p.node.state}>
+              <title>{`${p.node.node}: ${meta.label} (${formatMs(p.node.rtt_ms)}, loss ${formatPct(p.node.loss_pct)})`}</title>
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={p.r}
+                fill={meta.color}
+                fillOpacity={0.85}
+                stroke="#0a0a0a"
+                strokeWidth={0.5}
+              />
+              {showLetter ? (
+                <text
+                  x={p.x}
+                  y={p.y}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize={Math.max(6, p.r * 1.5)}
+                  fontWeight={700}
+                  fill="#0a0a0a"
+                  aria-hidden
+                  data-letter={meta.letter}
+                  style={{ pointerEvents: "none" }}
+                >
+                  {meta.letter}
+                </text>
+              ) : null}
+            </g>
           );
         })}
         <circle cx={cx} cy={cy} r={11} fill="#0f172a" stroke="#475569" strokeWidth={1.5} />

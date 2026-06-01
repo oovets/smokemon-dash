@@ -3,7 +3,7 @@
 import type { FleetStatus } from "@/lib/hub/types";
 import { useFleetStatus, useHubStatus } from "@/lib/state/hooks";
 import { STATE_META, STATE_ORDER } from "./state";
-import { Card, Skeleton, StaleNotice } from "./primitives";
+import { Card, Skeleton } from "./primitives";
 
 // NOTE ON TRENDS: the hub exposes only the *current* per-state counts in
 // FleetStatus.counts. There is no per-state historical series anywhere in the
@@ -76,6 +76,3 @@ export function KpiRow() {
   if (!fleet) return <KpiRowSkeleton />;
   return <KpiRowView counts={fleet.counts} stale={hub?.status === "down"} />;
 }
-
-// Small re-export so a page can surface a stale marker beside the row heading.
-export { StaleNotice };

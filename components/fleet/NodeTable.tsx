@@ -44,11 +44,9 @@ function TrendCell({ series, color }: { series?: (number | null)[]; color: strin
 export function NodeTableView({
   nodes,
   spark,
-  stale = false,
 }: {
   nodes: readonly NodeRow[];
   spark?: Record<string, (number | null)[]>;
-  stale?: boolean;
 }) {
   const rows = useMemo(() => sortRows(nodes), [nodes]);
 
@@ -75,7 +73,7 @@ export function NodeTableView({
             <th className="px-3 py-2 text-right font-medium">Trend</th>
           </tr>
         </thead>
-        <tbody className={stale ? "opacity-60" : ""}>
+        <tbody>
           {rows.map((n) => {
             const meta = STATE_META[n.state];
             const series = spark?.[n.node];
