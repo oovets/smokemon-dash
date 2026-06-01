@@ -58,8 +58,4 @@ export class Broadcaster {
   isFull(): boolean {
     return this.clients.size >= this.maxClients;
   }
-
-  lastValues(): Partial<Record<EventName, unknown>> {
-    return Object.fromEntries(this.last) as Partial<Record<EventName, unknown>>;
-  }
 }

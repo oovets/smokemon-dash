@@ -30,6 +30,9 @@ export function getRuntime(opts?: {
     // a SourceName or "hub-status" -- exactly the broadcaster's EventName union.
     // A narrowing cast bridges the two without `any`/`never`.
     (event, data) => broadcaster.broadcast(event as EventName, data),
+    // fleet-status (5s liveness probe) is the sole driver of hub-status so a flaky
+    // secondary endpoint cannot flap the connectivity banner.
+    { primaryEvent: "fleet-status" },
   );
   poller.start();
   _runtime = { poller, broadcaster };

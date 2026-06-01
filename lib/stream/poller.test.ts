@@ -54,7 +54,28 @@ describe("Poller", () => {
     p.stop();
   });
 
-  it("hub-status is global: one failing source flips down while the other still emits, then recovers up", async () => {
+  it("hub-status is primary-driven: a failing secondary does not flip status down, primary keeps emitting", async () => {
+    const MS: Source[] = [
+      { event: "fleet-status", path: "/api/fleet-status", intervalMs: 5000, schema: z.object({ v: z.number() }) },
+      { event: "ingest-rate", path: "/api/ingest-rate", intervalMs: 5000, schema: z.object({ v: z.number() }) },
+    ];
+    const fetcher = vi.fn(async (src: Source) => {
+      if (src.event === "ingest-rate") throw new Error("boom");
+      return { v: 1 };
+    });
+    const events: Array<{ event: string; data: unknown }> = [];
+    const p = new Poller(MS, fetcher, (event, data) => events.push({ event, data }), { primaryEvent: "fleet-status" });
+    p.start();
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(events.some((e) => e.event === "hub-status" && (e.data as { status: string }).status === "down")).toBe(false);
+    expect(events.some((e) => e.event === "hub-status" && (e.data as { status: string }).status === "up")).toBe(true);
+    expect(events).toContainEqual({ event: "fleet-status", data: { v: 1 } });
+    p.stop();
+  });
+
+  it("hub-status follows the primary source: primary failure -> down, recovery -> up", async () => {
     const MS: Source[] = [
       { event: "fleet-status", path: "/api/fleet-status", intervalMs: 5000, schema: z.object({ v: z.number() }) },
       { event: "ingest-rate", path: "/api/ingest-rate", intervalMs: 5000, schema: z.object({ v: z.number() }) },
@@ -65,7 +86,7 @@ describe("Poller", () => {
       return { v: 1 };
     });
     const events: Array<{ event: string; data: unknown }> = [];
-    const p = new Poller(MS, fetcher, (event, data) => events.push({ event, data }));
+    const p = new Poller(MS, fetcher, (event, data) => events.push({ event, data }), { primaryEvent: "fleet-status" });
     p.start();
     await vi.advanceTimersByTimeAsync(0);
     expect(events.some((e) => e.event === "hub-status" && (e.data as { status: string }).status === "down")).toBe(true);
