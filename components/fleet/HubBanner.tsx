@@ -52,6 +52,8 @@ export function HubBanner() {
     <span
       role="status"
       aria-live="polite"
+      data-testid="hub-banner"
+      data-hub-status={key}
       className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium ${v.badgeClass}`}
     >
       <span aria-hidden className={`h-2 w-2 rounded-full ${v.dotClass}`} />

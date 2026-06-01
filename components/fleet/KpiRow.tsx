@@ -40,6 +40,7 @@ export function KpiRowView({
             <div
               className="mt-2 text-3xl font-semibold tabular-nums tracking-tight"
               style={{ color: meta.color }}
+              data-testid={`kpi-count-${state}`}
             >
               {count}
             </div>

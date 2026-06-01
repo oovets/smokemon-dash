@@ -80,6 +80,7 @@ export function NodeTableView({
             return (
               <tr
                 key={n.node}
+                data-testid={`node-row-${n.node}`}
                 className="border-b border-neutral-800/60 last:border-0 hover:bg-neutral-800/30"
               >
                 <td className="px-3 py-2 font-medium text-neutral-100">
