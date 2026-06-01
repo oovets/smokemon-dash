@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery, skipToken, type UseQueryResult } from "@tanstack/react-query";
 import type {
   FleetStatus,
   Heatmap,
@@ -20,10 +20,11 @@ import type { HubStatusValue } from "./events";
 import type { HeatmapMetric } from "./ui";
 
 // Read-only view into a cache key written by the SSE bridge (useHubStream).
-// `enabled: false` + no queryFn means React Query never fetches; setQueryData
-// still populates the cache regardless. Returns undefined until the first event.
+// `queryFn: skipToken` tells React Query this query has no fetcher: it never
+// fetches (so no "missing queryFn" warning) while setQueryData still populates
+// the cache regardless. Returns undefined until the first event.
 function useStream<T>(key: string): T | undefined {
-  const { data } = useQuery<T>({ queryKey: [key], enabled: false });
+  const { data } = useQuery<T>({ queryKey: [key], queryFn: skipToken });
   return data;
 }
 
