@@ -1,0 +1,55 @@
+{
+    "now": 1780280221.855725,
+    "nodes": [
+        {
+            "node": "mac-local",
+            "facts": {
+                "arch": {
+                    "value": "arm64",
+                    "kind": "runtime"
+                },
+                "cpu_count": {
+                    "value": "14",
+                    "kind": "hw"
+                },
+                "gateway": {
+                    "value": "192.168.0.1",
+                    "kind": "net"
+                },
+                "hostname": {
+                    "value": "mac-local",
+                    "kind": "runtime"
+                },
+                "kernel": {
+                    "value": "25.0.0",
+                    "kind": "os"
+                },
+                "kernel_version": {
+                    "value": "Darwin Kernel Version 25.0.0: Mon Aug 25 21:17:54 PDT 2025; root:xnu-12377.1.9~3/RELEASE_ARM64_T6041",
+                    "kind": "os"
+                },
+                "mem_total_mb": {
+                    "value": "36864",
+                    "kind": "hw"
+                },
+                "model": {
+                    "value": "Mac16,6",
+                    "kind": "hw"
+                },
+                "os": {
+                    "value": "Darwin",
+                    "kind": "os"
+                },
+                "python": {
+                    "value": "3.14.5",
+                    "kind": "runtime"
+                },
+                "tailscale_iface": {
+                    "value": "utun5",
+                    "kind": "net"
+                }
+            },
+            "updated_s": 2245
+        }
+    ]
+}

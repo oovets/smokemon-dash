@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import type { FleetNode } from "@/lib/hub/types";
 import { useFleetStatus, useNodesDetail, useSpark, useHubStatus } from "@/lib/state/hooks";
+import { useUiStore } from "@/lib/state/ui";
 import { STATE_META, STATE_SEVERITY, StateBadge } from "./state";
 import { Card, CardHeader, Skeleton, StaleNotice } from "./primitives";
 import { Sparkline } from "./Sparkline";
@@ -44,9 +45,11 @@ function TrendCell({ series, color }: { series?: (number | null)[]; color: strin
 export function NodeTableView({
   nodes,
   spark,
+  onSelect,
 }: {
   nodes: readonly NodeRow[];
   spark?: Record<string, (number | null)[]>;
+  onSelect?: (node: string) => void;
 }) {
   const rows = useMemo(() => sortRows(nodes), [nodes]);
 
@@ -84,7 +87,18 @@ export function NodeTableView({
                 className="border-b border-neutral-800/60 last:border-0 hover:bg-neutral-800/30"
               >
                 <td className="px-3 py-2 font-medium text-neutral-100">
-                  <span className="font-mono text-[13px]">{n.node}</span>
+                  {onSelect ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelect(n.node)}
+                      aria-label={`Open detail for ${n.node}`}
+                      className="rounded font-mono text-[13px] text-sky-300 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-1 focus-visible:ring-sky-500"
+                    >
+                      {n.node}
+                    </button>
+                  ) : (
+                    <span className="font-mono text-[13px]">{n.node}</span>
+                  )}
                 </td>
                 <td className="px-3 py-2">
                   <StateBadge state={n.state} />
@@ -113,6 +127,7 @@ export function NodeTable() {
   const fleet = useFleetStatus();
   const spark = useSpark();
   const hub = useHubStatus();
+  const openNodeDetail = useUiStore((s) => s.openNodeDetail);
   const stale = hub?.status === "down";
 
   const nodes: NodeRow[] | undefined = detail?.nodes ?? fleet?.nodes;
@@ -127,7 +142,7 @@ export function NodeTable() {
       />
       <div className="mt-2">
         {nodes ? (
-          <NodeTableView nodes={nodes} spark={spark} />
+          <NodeTableView nodes={nodes} spark={spark} onSelect={openNodeDetail} />
         ) : (
           <div className="space-y-2 px-4 pb-4">
             {Array.from({ length: 6 }).map((_, i) => (

@@ -96,6 +96,40 @@ const server = createServer(async (req, res) => {
       return sendJson(res, 200, await readFixture("heatmap"));
     }
 
+    if (method === "GET" && pathname === "/api/risks") {
+      return sendJson(res, 200, await readFixture("risks"));
+    }
+
+    if (method === "GET" && pathname === "/api/cost") {
+      return sendJson(res, 200, await readFixture("cost"));
+    }
+
+    if (method === "GET" && pathname === "/api/inventory") {
+      return sendJson(res, 200, await readFixture("inventory"));
+    }
+
+    if (method === "GET" && pathname === "/api/services") {
+      return sendJson(res, 200, await readFixture("services"));
+    }
+
+    if (method === "GET" && pathname === "/api/network") {
+      return sendJson(res, 200, await readFixture("network"));
+    }
+
+    if (method === "GET" && pathname === "/api/logs") {
+      return sendJson(res, 200, await readFixture("logs"));
+    }
+
+    if (method === "GET" && pathname === "/api/ports") {
+      // The real hub requires a node param (400 without one); mirror that, then return the
+      // REAL captured ports fixture for any node (the fixture is the genuine mac-local snapshot:
+      // ts null + empty lists, since the ports probe is not deployed on this host).
+      if (!url.searchParams.get("node")) {
+        return sendJson(res, 400, { error: "node required" });
+      }
+      return sendJson(res, 200, await readFixture("ports"));
+    }
+
     sendJson(res, 404, { error: `no stub route for ${method} ${pathname}` });
   } catch (err) {
     sendJson(res, 500, { error: String(err) });

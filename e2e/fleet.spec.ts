@@ -89,14 +89,68 @@ test("renders real hub fixtures end-to-end and updates live via SSE", async ({ p
       .toBeGreaterThan(0);
   }
 
+  // d2. The Risks panel renders the REAL captured risk feed: the http-error
+  // incident from risks.json surfaces as a critical row.
+  await expect(page.getByTestId("risk-incident").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("http-error").first()).toBeVisible();
+
+  // d3. The Ship cost panel renders the REAL captured cost feed: one bar row per
+  // node from cost.json.
+  await expect
+    .poll(() => page.locator('[data-testid^="cost-row-"]').count(), { timeout: 15_000 })
+    .toBeGreaterThan(0);
+
+  // d4. The Inventory panel renders the REAL captured device facts: the mac-local node
+  // card with its arm64 arch fact from inventory.json.
+  await expect(page.getByTestId("inventory-node-mac-local")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("arm64").first()).toBeVisible();
+
+  // d5. The Services panel renders the REAL captured (all-empty) service state with an
+  // explicit empty state, never fabricated rows.
+  await expect(page.getByText("No services reported by any node yet.")).toBeVisible({
+    timeout: 15_000,
+  });
+
+  // d6. The Event log panel renders the REAL captured events: the probe-crash error and
+  // the http-error warning from logs.json.
+  await expect(page.getByTestId("log-row-event").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("probe-crash").first()).toBeVisible();
+
   // Populated screenshot for human review (banner connected, 126 real nodes).
   await page.screenshot({ path: "/tmp/fleet-populated.png", fullPage: true });
+
+  // f. NEW FEATURE - per-node detail drawer: clicking a node row opens an accessible
+  // slide-over dialog composed from the already-streamed caches (no new endpoint). It is a
+  // labelled modal, shows the node, and closes on Escape with focus management.
+  await page.getByRole("button", { name: "Open detail for n15" }).click();
+  const drawer = page.getByTestId("node-detail-drawer");
+  await expect(drawer).toBeVisible({ timeout: 10_000 });
+  await expect(drawer).toHaveAttribute("aria-modal", "true");
+  await expect(drawer.locator("#node-detail-title")).toHaveText("n15");
+
+  // f2. NEW: the on-demand Ports section. Unlike every other drawer section (composed from the
+  // streamed caches), ports is fetched only while the drawer is open, through the BFF
+  // /api/ports route -> stub hub. The stub returns the REAL captured ports fixture (ts null +
+  // empty lists, since the ports probe is not deployed on this host), so the section surfaces
+  // its explicit real empty state, never fabricated rows.
+  await expect(drawer.getByRole("heading", { name: "Ports", exact: true })).toBeVisible();
+  await expect(drawer.getByText(/No port samples for this node yet/)).toBeVisible({
+    timeout: 10_000,
+  });
+  await page.screenshot({ path: "/tmp/fleet-drawer.png", fullPage: true });
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
 
   // Network view: real node glyphs (data-node) rendered in the topology.
   await page.getByRole("radio", { name: "Network", exact: true }).click();
   await expect
     .poll(() => page.locator("[data-node]").count(), { timeout: 10_000 })
     .toBeGreaterThan(0);
+  // The Application throughput panel renders the REAL captured (empty) network window with
+  // an explicit, window-aware empty state rather than fabricated app rows.
+  await expect(
+    page.getByText(/No application throughput observed in the last/).first(),
+  ).toBeVisible({ timeout: 10_000 });
   await page.screenshot({ path: "/tmp/fleet-network.png", fullPage: true });
 
   // Back to Ops for the live-update assertion on the KPI cards.

@@ -1,0 +1,28 @@
+{
+    "now": 1780280221.944881,
+    "hours": 24.0,
+    "node": "",
+    "severity": "elevated",
+    "rows": [
+        {
+            "kind": "event",
+            "ts": 1780277976.941569,
+            "node": "mac-local",
+            "source": "collector",
+            "severity": "error",
+            "label": "probe-crash",
+            "detail": "ports: AttributeError: module 'socket' has no attribute 'AF_NETLINK'",
+            "sev": 3
+        },
+        {
+            "kind": "event",
+            "ts": 1780277973.175543,
+            "node": "mac-local",
+            "source": "http",
+            "severity": "warn",
+            "label": "http-error",
+            "detail": "http://127.0.0.1:8770/health -> 501",
+            "sev": 2
+        }
+    ]
+}

@@ -7,7 +7,14 @@ import { KpiRow } from "./KpiRow";
 import { IngestRateChart } from "./IngestRateChart";
 import { Heatmap } from "./Heatmap";
 import { NodeTable } from "./NodeTable";
+import { RisksPanel } from "./RisksPanel";
+import { CostPanel } from "./CostPanel";
+import { InventoryPanel } from "./InventoryPanel";
+import { ServicesPanel } from "./ServicesPanel";
+import { NetworkAppsPanel } from "./NetworkAppsPanel";
+import { LogsPanel } from "./LogsPanel";
 import { FleetNetwork } from "./FleetNetwork";
+import { NodeDetailDrawer } from "./NodeDetailDrawer";
 
 const VIEW_OPTIONS: { value: ViewMode; label: string }[] = [
   { value: "ops", label: "Ops" },
@@ -78,13 +85,27 @@ export function FleetDashboard() {
                 <IngestRateChart />
                 <Heatmap />
               </div>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <RisksPanel />
+                <CostPanel />
+              </div>
               <NodeTable />
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <ServicesPanel />
+                <LogsPanel />
+              </div>
+              <InventoryPanel />
             </>
           ) : (
-            <FleetNetwork />
+            <>
+              <FleetNetwork />
+              <NetworkAppsPanel />
+            </>
           )}
         </div>
       </main>
+
+      <NodeDetailDrawer />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { scaleSqrt } from "@visx/scale";
 import { ParentSize } from "@visx/responsive";
 import type { FleetNode } from "@/lib/hub/types";
 import { useFleetStatus, useNodesDetail, useHubStatus } from "@/lib/state/hooks";
+import { useUiStore } from "@/lib/state/ui";
 import { STATE_META, STATE_ORDER, STATE_SEVERITY } from "./state";
 import { Card, CardHeader, Skeleton, StaleNotice } from "./primitives";
 import { formatMs, formatPct } from "./format";
@@ -59,10 +60,12 @@ export function FleetNetworkView({
   nodes,
   width,
   height,
+  onSelect,
 }: {
   nodes: readonly FleetNode[];
   width: number;
   height: number;
+  onSelect?: (node: string) => void;
 }) {
   const cx = width / 2;
   const cy = height / 2;
@@ -102,7 +105,13 @@ export function FleetNetworkView({
           // the quiet default, so its letter is omitted to avoid clutter.
           const showLetter = p.node.state !== "healthy";
           return (
-            <g key={p.node.node} data-node={p.node.node} data-state={p.node.state}>
+            <g
+              key={p.node.node}
+              data-node={p.node.node}
+              data-state={p.node.state}
+              onClick={onSelect ? () => onSelect(p.node.node) : undefined}
+              style={onSelect ? { cursor: "pointer" } : undefined}
+            >
               <title>{`${p.node.node}: ${meta.label} (${formatMs(p.node.rtt_ms)}, loss ${formatPct(p.node.loss_pct)})`}</title>
               <circle
                 cx={p.x}
@@ -173,6 +182,7 @@ export function FleetNetwork() {
   const detail = useNodesDetail();
   const fleet = useFleetStatus();
   const hub = useHubStatus();
+  const openNodeDetail = useUiStore((s) => s.openNodeDetail);
   const stale = hub?.status === "down";
 
   const nodes: FleetNode[] | undefined = detail?.nodes ?? fleet?.nodes;
@@ -193,7 +203,12 @@ export function FleetNetwork() {
             <ParentSize>
               {({ width, height }) =>
                 width > 0 && height > 0 ? (
-                  <FleetNetworkView nodes={nodes} width={width} height={height} />
+                  <FleetNetworkView
+                    nodes={nodes}
+                    width={width}
+                    height={height}
+                    onSelect={openNodeDetail}
+                  />
                 ) : null
               }
             </ParentSize>

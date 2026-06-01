@@ -1,5 +1,17 @@
 import { z, type ZodType } from "zod";
-import { FleetStatus, Heatmap, IngestRate, NodesDetail, Spark } from "@/lib/hub/schemas";
+import {
+  FleetStatus,
+  Heatmap,
+  IngestRate,
+  NodesDetail,
+  Spark,
+  Risks,
+  Cost,
+  Inventory,
+  Services,
+  Network,
+  Logs,
+} from "@/lib/hub/schemas";
 
 // The poller-driven data events. Each inbound SSE frame is validated with
 // the same Zod schema the server uses, so the wire stays a trust boundary on
@@ -12,6 +24,12 @@ export const EVENT_SCHEMAS = {
   "heatmap-loss": Heatmap,
   "heatmap-rtt": Heatmap,
   "heatmap-bw": Heatmap,
+  risks: Risks,
+  cost: Cost,
+  inventory: Inventory,
+  services: Services,
+  network: Network,
+  logs: Logs,
 } satisfies Record<string, ZodType<unknown>>;
 
 export type StreamEvent = keyof typeof EVENT_SCHEMAS;

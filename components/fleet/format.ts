@@ -45,6 +45,14 @@ export function formatTemp(temp: number | null): string {
   return `${temp.toFixed(0)}\u00b0C`;
 }
 
+// Ingest cost in USD. Tiny per-node costs (fractions of a cent/day) need more
+// precision than dollars, so sub-$1 values keep four decimals like the hub's view.
+export function formatUsd(v: number | null): string {
+  if (v === null || !Number.isFinite(v)) return NO_DATA;
+  if (v === 0) return "$0";
+  return `$${v >= 1 ? v.toFixed(2) : v.toFixed(4)}`;
+}
+
 // age_s is "seconds since this node was last seen". Render coarse and human.
 export function formatAge(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds) || seconds < 0) return NO_DATA;
